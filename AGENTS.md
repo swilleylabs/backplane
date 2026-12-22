@@ -43,6 +43,8 @@ src/Backplane.Host/               Blazor Server app (AddBackplane / MapBackplane
 src/Modules/Backplane.Modules.*/  One project per module
 src/Modules/Backplane.Modules.Bookmarks/  Example module: a titled list of links (template for module authors)
 src/Modules/Backplane.Modules.Rss/  Example module: latest items from RSS/Atom feeds (template for widgets that load data)
+deploy/                           Docker Compose example (Host + Caddy), .env.example and Caddyfile
+docs/deploy.md                    Deploy guide for a VPS or homelab
 backplane.example.yml             Example dashboard file, used in Development
 tests/Backplane.Host.Tests/       Host tests (WebApplicationFactory)
 tests/Backplane.Modules.Rss.Tests/  RSS parser and loader tests (stub HttpMessageHandler, no network)

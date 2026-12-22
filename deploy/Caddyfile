@@ -1,0 +1,8 @@
+# The site address comes from BACKPLANE_DOMAIN (see .env.example). Caddy gets and renews
+# the certificate by itself. Use `localhost` for a local trial: Caddy then uses its own internal CA.
+{$BACKPLANE_DOMAIN} {
+	reverse_proxy backplane:8080 {
+		health_uri /alive
+		health_interval 30s
+	}
+}
