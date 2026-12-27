@@ -96,7 +96,10 @@ docker run --rm -p 127.0.0.1:8080:8080 \
 
 Only loopback is trusted by default. If the proxy reaches the container over a Docker network, add that
 network (or the proxy's address) to `KnownNetworks`/`KnownProxies`, or the app will not see the proxy's
-`https` scheme. `/alive` is anonymous and needs no dependencies, so it works as a health check.
+`https` scheme. It would also see every visitor as the proxy, so with password sign-in they would share one attempt
+limit, and anyone who can reach the sign-in page could use it up and lock you out.
+
+`/alive` is anonymous and needs no dependencies, so it works as a health check.
 
 `.env` holds the sign-in settings above and is never committed. Keep `127.0.0.1` in the port mapping: without it Docker
 publishes the port on every interface, which can bypass a host firewall such as `ufw`.
