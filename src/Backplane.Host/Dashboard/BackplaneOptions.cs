@@ -17,7 +17,30 @@ internal sealed record BackplaneOptions
 
 internal sealed record AuthenticationSettings
 {
+    public AuthenticationMode Mode { get; init; } = AuthenticationMode.Oidc;
+
+    /// <summary>Used when <see cref="Mode"/> is <see cref="AuthenticationMode.Oidc"/>.</summary>
     public OidcSettings Oidc { get; init; } = new();
+
+    /// <summary>Used when <see cref="Mode"/> is <see cref="AuthenticationMode.Password"/>.</summary>
+    public PasswordSettings Password { get; init; } = new();
+}
+
+/// <summary>How users sign in. There is no mode that turns sign-in off.</summary>
+internal enum AuthenticationMode
+{
+    Oidc,
+    Password,
+}
+
+/// <summary>The one user of password sign-in.</summary>
+internal sealed record PasswordSettings
+{
+    /// <summary>Also the user's id (<c>sub</c>), so changing it makes a new user as far as modules are concerned.</summary>
+    public string? Username { get; init; }
+
+    /// <summary>The output of <c>hash-password</c>. It comes from user-secrets or an environment variable only.</summary>
+    public string? PasswordHash { get; init; }
 }
 
 /// <summary>Sign-in against any OpenID Connect provider. The client secret comes from user-secrets or an environment variable only.</summary>

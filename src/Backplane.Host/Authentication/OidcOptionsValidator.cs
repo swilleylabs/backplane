@@ -21,7 +21,7 @@ internal sealed class OidcOptionsValidator(IHostEnvironment environment) : IVali
 
         if (string.IsNullOrWhiteSpace(oidc.Authority))
         {
-            failures.Add("Backplane:Authentication:Oidc:Authority is required. Set it to your OIDC provider's issuer URL.");
+            failures.Add("Backplane:Authentication:Oidc:Authority is required. Set it to your OIDC provider's issuer URL, or set Backplane:Authentication:Mode to Password to sign in without a provider.");
         }
         else if (!Uri.TryCreate(oidc.Authority, UriKind.Absolute, out var authority) || authority.Scheme != Uri.UriSchemeHttps)
         {

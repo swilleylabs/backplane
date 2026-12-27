@@ -8,7 +8,7 @@ Users write their own modules; the plan is to publish Backplane as NuGet package
 specific to one person's setup.
 
 Stack: .NET 11 / C# 15, Blazor Web App (Interactive Server), Aspire, OIDC sign-in (any provider;
-Keycloak for local development), xUnit v3 + NSubstitute + Testcontainers. Deployed as containers
+Keycloak for local development) or a single-user password, xUnit v3 + NSubstitute + Testcontainers. Deployed as containers
 with Docker Compose on a VPS or homelab. Modules own their data: modules in this repository that
 store data use MySQL 8 with [ElementSql](https://github.com/rswilley/ElementSql) and DbUp (via the optional `Backplane.Data.MySql` package, planned), but
 the host doesn't require a database and modules written elsewhere may use any store.

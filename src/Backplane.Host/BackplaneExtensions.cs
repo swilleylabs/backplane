@@ -2,6 +2,7 @@ using Backplane.Abstractions;
 using Backplane.Host.Authentication;
 using Backplane.Host.Components;
 using Backplane.Host.Dashboard;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.AspNetCore.DataProtection.Repositories;
@@ -62,7 +63,14 @@ public static class BackplaneExtensions
     {
         ArgumentNullException.ThrowIfNull(app);
 
-        app.MapStaticAssets();
+        // The sign-in page needs this one stylesheet. Every other asset, including modules' own, requires sign-in.
+        app.MapStaticAssets().Add(endpoint =>
+        {
+            if (endpoint is RouteEndpointBuilder { RoutePattern.RawText: "app.css" })
+            {
+                endpoint.Metadata.Add(new AllowAnonymousAttribute());
+            }
+        });
         app.MapRazorComponents<App>()
             .AddInteractiveServerRenderMode();
         app.MapAccountEndpoints();

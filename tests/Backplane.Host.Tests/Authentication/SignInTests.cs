@@ -18,7 +18,7 @@ namespace Backplane.Host.Tests.Authentication;
 
 public sealed partial class SignInTests
 {
-    private static readonly string[] _anonymousPaths = ["/alive", "/health", "/account/login"];
+    private static readonly string[] _anonymousPaths = ["/alive", "/health", "/account/login", "app.css"];
 
     [Fact]
     public async Task Page_WhenAnonymous_IsChallenged()

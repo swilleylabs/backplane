@@ -1,8 +1,14 @@
 using System.Reflection;
 using Backplane.Host;
+using Backplane.Host.Authentication.Password;
 using Backplane.Modules.Bookmarks;
 using Backplane.Modules.Rss;
 using Backplane.ServiceDefaults;
+
+if (args is [HashPasswordCommand.Name])
+{
+    return await HashPasswordCommand.RunAsync();
+}
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -50,3 +56,4 @@ app.MapGet("/version", () =>
 });
 
 await app.RunAsync();
+return 0;
