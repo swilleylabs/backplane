@@ -52,7 +52,7 @@ For a dashboard only you use. There is no database, registration or password res
 | `Backplane__Authentication__Password__PasswordHash` | A hash of your password. Environment variable or user-secrets only, never a committed file. |
 
 Create the hash with the image, or with `dotnet run --project src/Backplane.Host -- hash-password`. It asks for the
-password and prints the hash:
+password twice and prints the hash:
 
 ```bash
 docker run --rm -it swilleylabs/backplane:latest hash-password

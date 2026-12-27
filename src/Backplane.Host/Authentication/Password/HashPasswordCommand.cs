@@ -14,26 +14,40 @@ internal static class HashPasswordCommand
     {
         if (Console.IsInputRedirected)
         {
-            return await RunAsync(Console.In, Console.Out, Console.Error);
+            var password = await Console.In.ReadLineAsync();
+            return await RunAsync(password, password, Console.Out, Console.Error);
         }
 
-        await Console.Error.WriteAsync("Password: ");
-        using var typed = new StringReader(ReadHidden());
-        await Console.Error.WriteLineAsync();
-        return await RunAsync(typed, Console.Out, Console.Error);
+        // Typed blind, so asked twice: a typo would otherwise only show up when sign-in fails.
+        var typed = await PromptAsync("Password: ");
+        var repeated = await PromptAsync("Repeat password: ");
+        return await RunAsync(typed, repeated, Console.Out, Console.Error);
     }
 
-    internal static async Task<int> RunAsync(TextReader input, TextWriter output, TextWriter error)
+    internal static async Task<int> RunAsync(string? password, string? repeated, TextWriter output, TextWriter error)
     {
-        var password = await input.ReadLineAsync();
         if (string.IsNullOrWhiteSpace(password))
         {
             await error.WriteLineAsync("The password must not be empty.");
             return 1;
         }
 
+        if (password != repeated)
+        {
+            await error.WriteLineAsync("The passwords don't match.");
+            return 1;
+        }
+
         await output.WriteLineAsync(PasswordHash.Create(password));
         return 0;
+    }
+
+    private static async Task<string> PromptAsync(string prompt)
+    {
+        await Console.Error.WriteAsync(prompt);
+        var typed = ReadHidden();
+        await Console.Error.WriteLineAsync();
+        return typed;
     }
 
     private static string ReadHidden()
