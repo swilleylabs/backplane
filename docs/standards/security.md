@@ -2,9 +2,12 @@
 
 ## Authentication and authorization
 
-- Sign-in is OIDC against Keycloak (or any OIDC provider). The host sets a **fallback policy
-  that requires an authenticated user**, so every page and endpoint is denied unless it opts
-  out with `[AllowAnonymous]`. Health checks are the only anonymous endpoints.
+- Sign-in is OIDC against Keycloak (or any OIDC provider), or a password for a single user whose
+  hash comes from configuration. Both are an `ISignInMethod` in the host and end in the same cookie
+  and claims (`sub`, `name`). There is no way to turn sign-in off.
+- The host sets a **fallback policy that requires an authenticated user**, so every page and
+  endpoint is denied unless it opts out with `[AllowAnonymous]`. Health checks, the sign-in
+  endpoint and its stylesheet (`app.css`) are the only anonymous endpoints.
 - Each module defines its own policies (`tasks.user`, `tasks.admin`), mapped from
   provider roles in configuration, and applies them to every page and endpoint.
 - Any data that belongs to a user is filtered by the user's id in **every** query. Get the id
@@ -14,7 +17,7 @@
 
 ## Secrets
 
-- No secrets in the repository: passwords, tokens, keys, connection strings with credentials,
+- No secrets in the repository: passwords, password hashes, tokens, keys, connection strings with credentials,
   or the Keycloak client secret.
   - **Locally:** `dotnet user-secrets` and Aspire parameters.
   - **Production:** environment variables from the server's `.env`, which is never committed.

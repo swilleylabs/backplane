@@ -1,0 +1,41 @@
+@using Microsoft.AspNetCore.Components.Forms
+@* A whole document rather than a routed page: the layout and the interactive scripts are for signed-in users,
+   and with OIDC the same path is a redirect. app.css is the only asset served without sign-in. *@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign in - Backplane</title>
+    <link rel="stylesheet" href="/app.css" />
+</head>
+
+<body>
+    <main class="sign-in">
+        <h1>Backplane</h1>
+        @if (Error is not null)
+        {
+            <p class="sign-in-error" role="alert">@Error</p>
+        }
+        <form method="post" action="@AuthenticationExtensions.LoginPath">
+            <AntiforgeryToken />
+            <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+            <label for="username">Username</label>
+            <input id="username" name="username" autocomplete="username" autocapitalize="none" required autofocus />
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required />
+            <button type="submit">Sign in</button>
+        </form>
+    </main>
+</body>
+
+</html>
+
+@code {
+    [Parameter]
+    public string ReturnUrl { get; set; } = "/";
+
+    [Parameter]
+    public string? Error { get; set; }
+}
