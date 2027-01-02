@@ -82,7 +82,8 @@ public partial class HistoryView
     {
         PlaybookRole.Leads => "Tends to lead",
         PlaybookRole.Lags => "Tends to lag",
-        _ => "",
+        PlaybookRole.Neutral => "",
+        _ => throw new ArgumentOutOfRangeException(nameof(role), role, null),
     };
 
     private static string PlacesText(int gained) => gained switch
