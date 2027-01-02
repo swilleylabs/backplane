@@ -6,11 +6,14 @@ using MySqlConnector;
 namespace Backplane.Data.MySql;
 
 /// <summary>Runs a module's pending migrations with DbUp, and records them in <c>dbup_history_&lt;moduleid&gt;</c>.</summary>
-public sealed class MigrationRunner(ILogger<MigrationRunner> logger)
+internal sealed class MigrationRunner(ILogger<MigrationRunner> logger)
 {
     private const int LockTimeoutSeconds = 120;
 
-    /// <summary>Runs the pending migrations. Throws, naming the module and the script, when one fails.</summary>
+    /// <summary>
+    /// Runs the pending migrations. Throws, naming the module and the script, when one fails. Cancellation works until the
+    /// scripts start: DbUp can't stop one, and stopping halfway would leave the schema between versions.
+    /// </summary>
     public async Task RunAsync(string moduleId, string connectionString, Assembly migrationsAssembly, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(moduleId);

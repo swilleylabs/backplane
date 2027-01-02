@@ -1,3 +1,5 @@
+using ElementSql;
+using ElementSql.Interfaces;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -81,6 +83,31 @@ public sealed class MigrationRunnerTests(MySqlFixture mysql)
         var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => host.StartAsync(Cancellation));
 
         Assert.Contains("Module 'sample' needs the connection string 'main'", ex.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task HostStart_WithTwoDataModules_GivesEachItsOwnHistoryAndSession()
+    {
+        var first = await mysql.Server.CreateDatabaseAsync(Cancellation);
+        var second = await mysql.Server.CreateDatabaseAsync(Cancellation);
+        var builder = CreateBuilder(new() { ["ConnectionStrings:first"] = first, ["ConnectionStrings:second"] = second });
+        builder.Services.AddMySqlModuleData(builder.Configuration, "sample", "first", typeof(MigrationRunnerTests).Assembly);
+        builder.Services.AddMySqlModuleData(builder.Configuration, "other", "second", typeof(MigrationRunnerTests).Assembly);
+        using var host = builder.Build();
+
+        await host.StartAsync(Cancellation);
+
+        Assert.Equal(3L, await ScalarAsync(first, "SELECT COUNT(*) FROM dbup_history_sample"));
+        Assert.Equal(3L, await ScalarAsync(second, "SELECT COUNT(*) FROM dbup_history_other"));
+        var storage = host.Services.GetRequiredService<IStorageManager>();
+        Assert.Equal(new MySqlConnectionStringBuilder(first).Database, await DatabaseOfSessionAsync(storage, "sample"));
+        Assert.Equal(new MySqlConnectionStringBuilder(second).Database, await DatabaseOfSessionAsync(storage, "other"));
+    }
+
+    private static async Task<string> DatabaseOfSessionAsync(IStorageManager storage, string moduleId)
+    {
+        using var session = await storage.StartSessionAsync(moduleId);
+        return (await session.QuerySingleAsync(new CurrentDatabaseQuery())).Name;
     }
 
     private static HostApplicationBuilder CreateBuilder(Dictionary<string, string?> settings)
