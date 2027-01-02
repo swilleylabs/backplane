@@ -56,6 +56,22 @@ public sealed class HistoryViewTests(MySqlFixture mysql) : IAsyncLifetime
         Assert.Contains("BBB &lt;Inc&gt;", view.Markup, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task HistoryView_WhenALoadSucceedsAfterAFailedOne_ShowsTheHistory()
+    {
+        await Seed.RunAsync(_storage, _monday, Seed.Autumn, ["AAA"]);
+        var storage = Substitute.For<IStorageManager>();
+        storage.StartSessionAsync(Arg.Any<string>()).Returns(_ => throw new TimeoutException("no database"), call => _storage.StartSessionAsync(call.Arg<string>()));
+        _context.Services.AddSingleton(new LoadHistory(storage));
+        var view = await RenderAsync(null);
+        Assert.Contains("The history couldn't be loaded", view.Markup, StringComparison.Ordinal);
+
+        view.Render(p => p.Add(v => v.RangeKey, "30d"));
+
+        await view.WaitForAssertionAsync(() => Assert.Equal("Mid autumn", view.Find(".season").TextContent), TimeSpan.FromSeconds(10));
+        Assert.DoesNotContain("couldn't be loaded", view.Markup, StringComparison.Ordinal);
+    }
+
     private async Task<IRenderedComponent<HistoryView>> RenderAsync(DateOnly? on)
     {
         var view = _context.Render<HistoryView>(p => p.Add(v => v.On, on));

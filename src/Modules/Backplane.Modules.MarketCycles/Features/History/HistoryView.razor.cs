@@ -32,6 +32,8 @@ public partial class HistoryView
     protected override async Task OnParametersSetAsync()
     {
         _range = HistoryRange.Parse(RangeKey);
+        _loaded = false;
+        _failed = false;
         try
         {
             _history = await LoadHistory.LoadAsync(On, _range) switch
