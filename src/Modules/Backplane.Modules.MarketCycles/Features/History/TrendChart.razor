@@ -1,0 +1,108 @@
+@* Lines over time, one per phase. Hovering a day shows all four values; the page's table of runs has them too. *@
+<figure>
+    <figcaption>@Title</figcaption>
+    <svg viewBox="0 0 @Width @Height" role="img" aria-label="@Title, from @Format.Date(Points[0].Date) to @Format.Date(Points[^1].Date)">
+        @foreach (var tick in _ticks)
+        {
+            <g class="tick">
+                <line x1="@Left" x2="@(Width - Right)" y1="@Y(tick)" y2="@Y(tick)" />
+                <text x="@(Left - 6)" y="@Y(tick)" dy="0.35em">@Format.Percent(tick)</text>
+            </g>
+        }
+        <g class="dates">
+            <text x="@Left" y="@(Height - 6)">@Format.Date(Points[0].Date)</text>
+            @if (Points.Count > 1)
+            {
+                <g class="end"><text x="@(Width - Right)" y="@(Height - 6)">@Format.Date(Points[^1].Date)</text></g>
+            }
+        </g>
+        @if (ShowSeasons)
+        {
+            <g class="seasons">
+                @for (var i = 0; i < Points.Count; i++)
+                {
+                    <rect x="@Format.Svg(BandStart(i))" width="@Format.Svg(BandEnd(i) - BandStart(i))" y="@(Height - Bottom + 6)" height="8" style="fill: @Format.Color(Points[i].Probabilities.Leading)" />
+                }
+            </g>
+        }
+        @foreach (var phase in PhaseWeights.Phases)
+        {
+            <g style="color: @Format.Color(phase)">
+                <polyline points="@string.Join(' ', Points.Select(p => $"{Format.Svg(X(p.Date))},{Y(p.Probabilities[phase])}"))" />
+                <circle cx="@Format.Svg(X(Points[^1].Date))" cy="@Y(Points[^1].Probabilities[phase])" r="4" />
+            </g>
+        }
+        @for (var i = 0; i < Points.Count; i++)
+        {
+            var point = Points[i];
+            var x = X(point.Date);
+            var tipX = Math.Clamp(x > Width / 2.0 ? x - TipWidth - 10 : x + 10, 0, Width - TipWidth);
+            <g class="day">
+                <rect class="hit" x="@Format.Svg(BandStart(i))" width="@Format.Svg(BandEnd(i) - BandStart(i))" y="0" height="@Height" />
+                <g class="tip">
+                    <line x1="@Format.Svg(x)" x2="@Format.Svg(x)" y1="@Top" y2="@(Height - Bottom)" />
+                    <rect x="@Format.Svg(tipX)" y="@Top" width="@TipWidth" height="92" rx="6" />
+                    <text x="@Format.Svg(tipX + 10)" y="@(Top + 17)">@Format.Date(point.Date)</text>
+                    @foreach (var phase in PhaseWeights.Phases)
+                    {
+                        var y = Top + 35 + ((int)phase * 16);
+                        <g style="color: @Format.Color(phase)">
+                            <line class="key" x1="@Format.Svg(tipX + 10)" x2="@Format.Svg(tipX + 20)" y1="@(y - 4)" y2="@(y - 4)" />
+                            <text class="value" x="@Format.Svg(tipX + 26)" y="@y">@Format.Percent(point.Probabilities[phase])</text>
+                            <text x="@Format.Svg(tipX + 60)" y="@y">@Season.Of(phase).Name</text>
+                        </g>
+                    }
+                </g>
+            </g>
+        }
+    </svg>
+</figure>
+
+@code {
+    private const int Left = 42;
+    private const int Right = 10;
+    private const int Top = 10;
+    private const int Bottom = 40;
+    private const int TipWidth = 118;
+
+    private IReadOnlyList<double> _ticks = [];
+    private double _max = 1;
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = "";
+
+    /// <summary>At least one day, oldest first.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<TrendPoint> Points { get; set; } = [];
+
+    [Parameter]
+    public int Width { get; set; } = 900;
+
+    [Parameter]
+    public int Height { get; set; } = 280;
+
+    /// <summary>Adds a strip under the lines with each day's most likely season.</summary>
+    [Parameter]
+    public bool ShowSeasons { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        var highest = Points.SelectMany(p => PhaseWeights.Phases.Select(phase => p.Probabilities[phase])).Max();
+        _max = Math.Clamp(Math.Ceiling(highest * 5) / 5, 0.2, 1);
+        _ticks = [.. Enumerable.Range(0, (int)Math.Round(_max * 5) + 1).Select(i => i / 5.0)];
+    }
+
+    private double X(DateOnly date)
+    {
+        var days = Points[^1].Date.DayNumber - Points[0].Date.DayNumber;
+        var share = days == 0 ? 1 : (date.DayNumber - Points[0].Date.DayNumber) / (double)days;
+        return Left + (share * (Width - Left - Right));
+    }
+
+    private string Y(double probability) => Format.Svg(Top + ((1 - (probability / _max)) * (Height - Top - Bottom)));
+
+    /// <summary>A day's band reaches halfway to its neighbours, so the pointer never has to hit a line.</summary>
+    private double BandStart(int i) => i == 0 ? Left : (X(Points[i - 1].Date) + X(Points[i].Date)) / 2;
+
+    private double BandEnd(int i) => i == Points.Count - 1 ? Width - Right : (X(Points[i].Date) + X(Points[i + 1].Date)) / 2;
+}

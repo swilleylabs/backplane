@@ -1,0 +1,42 @@
+@* A small trend without axes. The numbers it shows are in the table cells beside it. *@
+<svg class="sparkline" viewBox="0 0 @Width @Height" width="@Width" height="@Height" role="img" aria-label="@Label">
+    <title>@Label</title>
+    @if (Values.Count > 1)
+    {
+        <polyline points="@_points" />
+    }
+    @if (Values.Count > 0)
+    {
+        <circle cx="@Format.Svg(_last.X)" cy="@Format.Svg(_last.Y)" r="2.5" />
+    }
+</svg>
+
+@code {
+    private const int Width = 96;
+    private const int Height = 24;
+    private const int Margin = 4;
+
+    private string _points = "";
+    private (double X, double Y) _last;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<double> Values { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = "";
+
+    protected override void OnParametersSet()
+    {
+        if (Values.Count == 0)
+        {
+            return;
+        }
+
+        var (min, max) = (Values.Min(), Values.Max());
+        var points = Values.Select((value, i) => (
+            X: Values.Count == 1 ? Width - Margin : Margin + (i * (Width - (2.0 * Margin)) / (Values.Count - 1)),
+            Y: max > min ? Height - Margin - ((value - min) / (max - min) * (Height - (2.0 * Margin))) : Height / 2.0)).ToList();
+        _points = string.Join(' ', points.Select(p => $"{Format.Svg(p.X)},{Format.Svg(p.Y)}"));
+        _last = points[^1];
+    }
+}

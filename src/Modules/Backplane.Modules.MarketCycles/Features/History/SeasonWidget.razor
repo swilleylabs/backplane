@@ -1,0 +1,27 @@
+@attribute [Widget("marketcycles.season")]
+@attribute [WidgetLoader(typeof(SeasonWidgetLoader), defaultRefreshMinutes: 15)]
+@inherits DashboardWidget<SeasonWidgetSettings, SeasonWidgetData>
+
+@if (Data.Latest is { } reading)
+{
+    <p class="season">@SeasonPosition.Of(reading.Probabilities).Label</p>
+    <p class="note">@Season.Of(reading.Probabilities.Leading).Name since @Format.Date(reading.PhaseSince)</p>
+    <ul>
+        @foreach (var phase in PhaseWeights.Phases)
+        {
+            <li>
+                <span>@Season.Of(phase).Name</span>
+                <span class="track"><span class="bar" style="width: @Format.Svg(reading.Probabilities[phase] * 100)%; background: @Format.Color(phase)"></span></span>
+                <span class="number">@Format.Percent(reading.Probabilities[phase])</span>
+                <span class="number note">@(reading.ComparedWith is { } earlier ? Format.Points(reading.Probabilities[phase] - earlier.Probabilities[phase]) : "")</span>
+            </li>
+        }
+    </ul>
+    <p class="note">
+        @if (reading.ComparedWith is { } compared)
+        {
+            <text>Change in points since @Format.Date(compared.Date). </text>
+        }
+        <a href="/marketcycles">History to @Format.Date(reading.RunOn)</a>
+    </p>
+}
