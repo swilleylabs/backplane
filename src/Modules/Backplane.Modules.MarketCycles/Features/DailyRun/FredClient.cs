@@ -10,7 +10,7 @@ internal sealed class FredClient(HttpClient http, IOptions<MarketCyclesOptions> 
 
     public async Task<DatedSeries> GetSeriesAsync(string seriesId, DateOnly from, DateOnly to, CancellationToken cancellationToken)
     {
-        // FRED takes the key only in the query string. HttpClient's own logs leave query strings out; don't log this.
+        // FRED takes the key only in the query string. HttpClient's own logs leave query strings out (FredKeyLoggingTests); don't log this.
         var path = string.Create(CultureInfo.InvariantCulture,
             $"fred/series/observations?series_id={seriesId}&observation_start={from:yyyy-MM-dd}&observation_end={to:yyyy-MM-dd}&file_type=json&api_key={Uri.EscapeDataString(options.Value.FredApiKey ?? "")}");
         using var response = await http.GetAsync(new Uri(path, UriKind.Relative), cancellationToken);

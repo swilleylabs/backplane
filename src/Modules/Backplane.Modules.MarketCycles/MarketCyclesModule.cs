@@ -35,7 +35,7 @@ public sealed class MarketCyclesModule : IDashboardModule
             .ValidateOnStart();
         services.AddAuthorizationBuilder().AddPolicy(UserPolicy, policy => policy.RequireAuthenticatedUser());
 
-        // A dashboard can list the widget while the module is off. The loader then explains that instead of failing to resolve.
+        // A dashboard can list the widget while the module is off. The widget then explains that instead of failing to resolve.
         services.AddTransient(sp => new SeasonWidgetLoader(sp.GetRequiredService<IOptions<MarketCyclesOptions>>(), sp.GetService<IStorageManager>()));
 
         // What to register depends on these two, so they are read before options exist.

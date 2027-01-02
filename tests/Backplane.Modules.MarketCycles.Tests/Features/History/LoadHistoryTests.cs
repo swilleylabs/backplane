@@ -114,7 +114,7 @@ public sealed class LoadHistoryTests(MySqlFixture mysql)
 
         var data = await loader.LoadAsync(new SeasonWidgetSettings { CompareDays = 2 }, Cancellation);
 
-        Assert.Equal(new SeasonReading(_monday.AddDays(3), Seed.Autumn, _monday.AddDays(2), new TrendPoint(_monday.AddDays(1), Seed.Summer)), data.Latest);
+        Assert.Equal(new SeasonReading(_monday.AddDays(3), Seed.Autumn, _monday.AddDays(2), new TrendPoint(_monday.AddDays(1), Seed.Summer)), data.Result.Value);
     }
 
     private async Task<IStorageManager> SeedWeekAsync()

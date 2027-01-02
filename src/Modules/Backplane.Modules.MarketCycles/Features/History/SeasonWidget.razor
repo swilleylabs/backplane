@@ -2,7 +2,11 @@
 @attribute [WidgetLoader(typeof(SeasonWidgetLoader), defaultRefreshMinutes: 15)]
 @inherits DashboardWidget<SeasonWidgetSettings, SeasonWidgetData>
 
-@if (Data.Latest is { } reading)
+@if (Data.Result is ModuleTurnedOff)
+{
+    <p class="note">The market cycles module is turned off. Set <code>Modules:MarketCycles:Enabled</code> to use this widget.</p>
+}
+else if (Data.Result is SeasonReading reading)
 {
     <p class="season">@SeasonPosition.Of(reading.Probabilities).Label</p>
     <p class="note">@Season.Of(reading.Probabilities.Leading).Name since @Format.Date(reading.PhaseSince)</p>

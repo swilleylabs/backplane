@@ -11,13 +11,13 @@ internal sealed class SeasonWidgetLoader(IOptions<MarketCyclesOptions> options, 
     {
         if (!options.Value.Enabled || storage is null)
         {
-            throw new InvalidOperationException("The market cycles module is turned off. Set Modules:MarketCycles:Enabled to use its widget.");
+            return new SeasonWidgetData(new ModuleTurnedOff());
         }
 
         using var session = await storage.StartSessionAsync(MarketCyclesModule.ModuleId);
         if (await session.QuerySingleOrDefaultAsync(new RunAtQuery(DateOnly.MaxValue)) is not { } run)
         {
-            return new SeasonWidgetData(null);
+            return new SeasonWidgetData(new NothingRecorded());
         }
 
         var since = await session.QuerySingleAsync(new PhaseSinceQuery(run));
