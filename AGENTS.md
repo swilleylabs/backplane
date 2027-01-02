@@ -10,7 +10,7 @@ specific to one person's setup.
 Stack: .NET 11 / C# 15, Blazor Web App (Interactive Server), Aspire, OIDC sign-in (any provider;
 Keycloak for local development), xUnit v3 + NSubstitute + Testcontainers. Deployed as containers
 with Docker Compose on a VPS or homelab. Modules own their data: modules in this repository that
-store data use MySQL 8 with [ElementSql](https://github.com/rswilley/ElementSql) and DbUp (via the optional `Backplane.Data.MySql` package, planned), but
+store data use MySQL 8 with [ElementSql](https://github.com/rswilley/ElementSql) and DbUp (via the optional `Backplane.Data.MySql` package), but
 the host doesn't require a database and modules written elsewhere may use any store.
 
 > **Status:** early. The host reads pages from a YAML file and renders widgets from modules; the
@@ -39,6 +39,7 @@ the host doesn't require a database and modules written elsewhere may use any st
 src/Backplane.AppHost/            Aspire orchestration (AddDotnetProject, Aspire 17)
 src/Backplane.ServiceDefaults/    Telemetry, health checks (/alive, /health in Development), resilience
 src/Backplane.Abstractions/       Module and widget contracts (IDashboardModule, [Widget], DashboardWidget<T>)
+src/Backplane.Data.MySql/         Optional package for modules that store data (AddMySqlModuleData, migration runner)
 src/Backplane.Host/               Blazor Server app (AddBackplane / MapBackplane, YAML dashboard, pages)
 src/Modules/Backplane.Modules.*/  One project per module
 src/Modules/Backplane.Modules.Bookmarks/  Example module: a titled list of links (template for module authors)
@@ -46,15 +47,14 @@ src/Modules/Backplane.Modules.Rss/  Example module: latest items from RSS/Atom f
 backplane.example.yml             Example dashboard file, used in Development
 tests/Backplane.Host.Tests/       Host tests (WebApplicationFactory)
 tests/Backplane.Modules.Rss.Tests/  RSS parser and loader tests (stub HttpMessageHandler, no network)
+tests/Backplane.Data.MySql.Tests/  Migration runner tests (MySQL)
+tests/Backplane.Testing/          Shared MySQL container fixture
 tests/Backplane.Architecture.Tests/  Dependency rules and build-setting rules, read from the .csproj files
 docs/standards/                   Coding standards
 docs/factory.md                   The agent factory: shared in swilleylabs/.github; what is specific here
 .github/workflows/                CI, and factory.yml, which calls the shared agent workflows
 .github/actions/factory-setup/    .NET SDK and Aspire CLI setup, for CI and the agents
 ```
-
-Planned but not created yet: `tests/Backplane.Testing/` (shared MySQL fixture that applies migrations with the runner).
-Create it in the issue that first needs it.
 
 Package versions live only in `Directory.Packages.props`. Shared build settings live only in
 `Directory.Build.props`, which also gives every `*.Tests` project xUnit v3 and NSubstitute.

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <EmbeddedResource Include="Migrations\*.sql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Backplane.Data.MySql\Backplane.Data.MySql.csproj" />
+    <ProjectReference Include="..\Backplane.Testing\Backplane.Testing.csproj" />
+  </ItemGroup>
+
+</Project>

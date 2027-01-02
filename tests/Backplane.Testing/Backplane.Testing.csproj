@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Shared test fixtures. Not a test project itself. -->
+
+  <ItemGroup>
+    <PackageReference Include="Testcontainers.MySql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Backplane.Data.MySql\Backplane.Data.MySql.csproj" />
+  </ItemGroup>
+
+</Project>
