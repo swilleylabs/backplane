@@ -12,4 +12,9 @@
     <PackageReference Include="MySqlConnector" />
   </ItemGroup>
 
+  <!-- The shared fixture migrates test databases with the same runner as the host. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Backplane.Testing" />
+  </ItemGroup>
+
 </Project>
