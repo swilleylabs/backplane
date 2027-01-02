@@ -29,6 +29,10 @@ pages:
               - title: Hacker News
                 url: https://news.ycombinator.com/rss
             limit: 8
+          # Needs the market cycles module turned on (see the README).
+          # - type: marketcycles.season
+          #   title: Economy
+          #   compareDays: 30 # optional; what the changes are measured against
   - title: Reading list
     columns:
       - size: full

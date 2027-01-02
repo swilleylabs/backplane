@@ -1,0 +1,276 @@
+@using Microsoft.Extensions.Logging
+@inject LoadHistory LoadHistory
+@inject ILogger<HistoryView> Logger
+
+@if (_failed)
+{
+    <h1>Market cycles</h1>
+    <p class="error" role="alert">The history couldn't be loaded.</p>
+}
+else if (!_loaded)
+{
+    <h1>Market cycles</h1>
+    <p role="status">Loading…</p>
+}
+else if (_tooEarly is not null)
+{
+    <h1>Market cycles</h1>
+    <p>There is no run on or before @Format.Date(_tooEarly.Day). <a href="@Link(_tooEarly.FirstRunOn, _range)">The first run is from @Format.Date(_tooEarly.FirstRunOn).</a></p>
+}
+else if (_history is null)
+{
+    <h1>Market cycles</h1>
+    <p>There are no runs yet. The first one starts when Backplane does and takes a few minutes.</p>
+}
+else
+{
+    var run = _history.Run;
+    var season = Season.Of(_now.Phase);
+
+    <h1>Market cycles</h1>
+    <nav class="controls" aria-label="Day and period">
+        <span class="days">
+            @if (_history.Adjacent.PreviousOn is { } previous)
+            {
+                <a href="@Link(previous, _range)">← @Format.Date(previous)</a>
+            }
+            <strong>@Format.Date(run.RunOn)</strong>
+            @if (_history.Adjacent.NextOn is { } next)
+            {
+                <a href="@Link(next, _range)">@Format.Date(next) →</a>
+                <a href="@Link(null, _range)">Latest</a>
+            }
+        </span>
+        <span class="ranges">
+            @foreach (var range in HistoryRange.All)
+            {
+                <a href="@Link(On, range)" aria-current="@(range == _range ? "true" : null)">@range.Label</a>
+            }
+        </span>
+    </nav>
+
+    <section class="now">
+        <div>
+            <SeasonWheel Blended="_latest.Blended" Macro="_latest.Macro" Market="_latest.Market" />
+            <p class="note">○ Macro data: @SeasonPosition.Of(_latest.Macro).Label.ToLowerInvariant()<br />● Market rotation: @SeasonPosition.Of(_latest.Market).Label.ToLowerInvariant()</p>
+        </div>
+        <div>
+            <p class="season">@_now.Label</p>
+            <p>@season.Tagline @season.Name since @Format.Date(_history.PhaseSince).</p>
+            <p class="note">@season.Description</p>
+            <p><strong>Tends to do well:</strong> @season.Thrives<br /><strong>Tends to lag:</strong> @season.Lags</p>
+            <div class="scroll">
+                <table class="phases">
+                    <thead>
+                        <tr><th>Season</th><th class="number">Now</th><th class="number">Since last run</th><th class="number">Since @Format.Date(_first.RunOn)</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var phase in PhaseWeights.Phases)
+                        {
+                            <tr>
+                                <td><span class="swatch" style="background: @Format.Color(phase)"></span>@Season.Of(phase).Name <span class="note">@PhaseName(phase)</span></td>
+                                <td class="number"><strong>@Format.Percent(_latest.Blended[phase])</strong></td>
+                                <td class="number">@(_before is null ? "–" : Format.Points(_latest.Blended[phase] - _before.Blended[phase]))</td>
+                                <td class="number">@(_first == _latest ? "–" : Format.Points(_latest.Blended[phase] - _first.Blended[phase]))</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="note">Changes are in percentage points. The estimate is @Format.Percent(run.MacroWeight) macro data and @Format.Percent(1 - run.MacroWeight) market rotation.</p>
+        </div>
+    </section>
+
+    <section>
+        <h2>How the estimate has moved</h2>
+        <p class="legend">
+            @foreach (var phase in PhaseWeights.Phases)
+            {
+                <span><span class="swatch" style="background: @Format.Color(phase)"></span>@Season.Of(phase).Name</span>
+            }
+        </p>
+        @if (_history.Trend.Count == 1)
+        {
+            <p class="note">There is one run in this period. The lines start with the second.</p>
+        }
+        <TrendChart Title="Combined estimate, with the most likely season below" Points="Points(t => t.Blended)" ShowSeasons="true" />
+        <div class="halves">
+            <TrendChart Title="Macro data" Points="Points(t => t.Macro)" Width="440" Height="220" />
+            <TrendChart Title="Market rotation" Points="Points(t => t.Market)" Width="440" Height="220" />
+        </div>
+        <details>
+            <summary>All runs in this period (@_history.Trend.Count)</summary>
+            <div class="scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Day</th><th>Combined</th>
+                            @foreach (var phase in PhaseWeights.Phases)
+                            {
+                                <th class="number">@Season.Of(phase).Name</th>
+                            }
+                            <th>Macro data</th><th>Market rotation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in _history.Trend.Reverse().Take(MaxTableRuns))
+                        {
+                            <tr>
+                                <td><a href="@Link(row.RunOn, _range)">@Format.Date(row.RunOn)</a></td>
+                                <td>@SeasonPosition.Of(row.Blended).Label</td>
+                                @foreach (var phase in PhaseWeights.Phases)
+                                {
+                                    <td class="number">@Format.Percent(row.Blended[phase])</td>
+                                }
+                                <td>@SeasonPosition.Of(row.Macro).Label</td>
+                                <td>@SeasonPosition.Of(row.Market).Label</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (_history.Trend.Count > MaxTableRuns)
+            {
+                <p class="note">Showing the latest @MaxTableRuns. Open an earlier day to see the ones before it.</p>
+            }
+        </details>
+    </section>
+
+    <section>
+        <h2>Macro indicators</h2>
+        <div class="scroll">
+            <table>
+                <thead>
+                    <tr><th>Indicator</th><th>Reading</th><th>What it says</th><th>Points to</th><th>Trend</th><th class="number">Change in period</th><th>Data as of</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var (indicator, values) in _history.Indicators)
+                    {
+                        <tr>
+                            <td>@indicator.Label</td>
+                            <td>@indicator.Display</td>
+                            <td>@indicator.Reading</td>
+                            <td>@PointsTo(indicator)</td>
+                            <td><Sparkline Values="values" Label="@($"{indicator.Label} in this period")" /></td>
+                            <td class="number">@(values.Count > 1 ? Format.Change(values[^1] - values[0]) : "–")</td>
+                            <td class="date">@Format.Date(indicator.AsOf)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section>
+        <h2>Sectors against the S&amp;P 500</h2>
+        <p class="note">Strength is the average of the 3 and 6-month returns minus SPY's. Role is what the sector tends to do in a @PhaseName(_now.Phase) phase.</p>
+        @StrengthTable(_history.Sectors, t => Playbook.SectorRole(_now.Phase, t))
+        <h2>Asset classes</h2>
+        @StrengthTable(_history.Assets, t => Playbook.AssetRole(_now.Phase, t))
+    </section>
+
+    @if (run.ScreenStatus == nameof(ScreenStatus.Failed))
+    {
+        <section>
+            <h2>Strong companies, beaten-down price</h2>
+            <p role="status">Stock data couldn't be loaded for this day.</p>
+        </section>
+    }
+    else if (run.ScreenStatus == nameof(ScreenStatus.Completed))
+    {
+        <section>
+            <h2>Strong companies, beaten-down price</h2>
+            <p class="note">
+                @run.UniverseCount stocks → @run.PricedCount with enough price history → @run.BeatenDownCount at least @Format.Percent(run.MinDrawdown) below their 52-week high → @run.QualityCount passed the quality checks.
+                The score is 45% quality, 45% how far the price has fallen and 10% fit with the phase, minus a penalty for each warning.
+            </p>
+            @if (_history.Picks.Count == 0)
+            {
+                <p>No stocks passed.</p>
+            }
+            else
+            {
+                @PicksTable(_history.Picks.Take(TopPicks))
+                @if (_history.Picks.Count > TopPicks)
+                {
+                    <details>
+                        <summary>@(_history.Picks.Count - TopPicks) more</summary>
+                        @PicksTable(_history.Picks.Skip(TopPicks))
+                    </details>
+                }
+            }
+            @if (_history.DroppedPicks.Count > 0)
+            {
+                <p><strong>Left the list since the run before:</strong> @string.Join(", ", _history.DroppedPicks.Select(p => p.Ticker))</p>
+            }
+        </section>
+    }
+
+    <p class="note">For research, not investment advice. The rules describe historical tendencies, and company figures from Yahoo Finance can be old or missing.</p>
+}
+
+@code {
+    private static RenderFragment StrengthTable(IReadOnlyList<StrengthHistory> strengths, Func<string, PlaybookRole> roleOf) =>
+        @<div class="scroll">
+            <table>
+                <thead>
+                    <tr><th class="number">#</th><th>Places moved</th><th>Ticker</th><th>Name</th><th class="number">1m</th><th class="number">3m</th><th class="number">6m</th><th class="number">12m</th><th class="number">Strength</th><th>Trend</th><th>Role</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var (now, gained, scores) in strengths)
+                    {
+                        <tr>
+                            <td class="number">@now.Place</td>
+                            <td>@PlacesText(gained)</td>
+                            <td><strong>@now.Ticker</strong></td>
+                            <td>@now.Name</td>
+                            <td class="number">@Format.SignedPercent(now.Return1M)</td>
+                            <td class="number">@Format.SignedPercent(now.Return3M)</td>
+                            <td class="number">@Format.SignedPercent(now.Return6M)</td>
+                            <td class="number">@Format.SignedPercent(now.Return12M)</td>
+                            <td class="number"><strong>@Format.SignedPercent(now.Score)</strong></td>
+                            <td><Sparkline Values="scores" Label="@($"Strength of {now.Ticker} in this period")" /></td>
+                            <td>@RoleText(roleOf(now.Ticker))</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>;
+
+    private static RenderFragment PicksTable(IEnumerable<PickRow> picks) =>
+        @<div class="scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="number">#</th><th>Ticker</th><th>Company</th><th>Sector</th><th>On the list</th><th class="number">Score</th><th class="number">Quality</th><th class="number">Fallen</th>
+                        <th class="number">Off high</th><th class="number">vs sector 12m</th><th class="number">ROE</th><th class="number">Op. margin</th><th class="number">FCF yield</th>
+                        <th class="number">Debt/equity</th><th class="number">Fwd P/E</th><th class="number">Market cap</th><th>Warnings</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var (pick, firstSeenOn, runs, isNew) in picks)
+                    {
+                        <tr>
+                            <td class="number">@pick.Place</td>
+                            <td><strong>@pick.Ticker</strong></td>
+                            <td>@pick.Name</td>
+                            <td>@(pick.SectorTicker is null ? "–" : Playbook.Sectors[pick.SectorTicker])</td>
+                            <td title="First on @Format.Date(firstSeenOn)">@if (isNew) { <span class="new">New</span> } @runs @(runs == 1 ? "run" : "runs")</td>
+                            <td class="number"><strong>@Format.Number(pick.Score, 2)</strong></td>
+                            <td class="number">@Format.Number(pick.Quality, 2)</td>
+                            <td class="number">@Format.Number(pick.Beaten, 2)</td>
+                            <td class="number">@Format.SignedPercent(pick.Drawdown)</td>
+                            <td class="number">@Format.SignedPercent(pick.VersusSector)</td>
+                            <td class="number">@Format.Percent(pick.ReturnOnEquity)</td>
+                            <td class="number">@Format.Percent(pick.OperatingMargin)</td>
+                            <td class="number">@Format.Percent(pick.FreeCashFlowYield, 1)</td>
+                            <td class="number">@Format.Percent(pick.DebtToEquity / 100)</td>
+                            <td class="number">@Format.Number(pick.ForwardPe, 1)</td>
+                            <td class="number">@Format.MarketCap(pick.MarketCap)</td>
+                            <td>@pick.Flags</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>;
+}

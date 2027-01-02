@@ -5,6 +5,11 @@
     --color-border: #d0d7de;
     --color-link: #0969da;
     --color-danger: #b32121;
+    /* Chart series, in this order. Neighbours stay distinguishable with colour-blind vision. */
+    --color-chart-1: #008a17;
+    --color-chart-2: #f2a600;
+    --color-chart-3: #c2410c;
+    --color-chart-4: #257de0;
     --space-1: 0.25rem;
     --space-2: 0.5rem;
     --space-3: 1rem;

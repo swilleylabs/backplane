@@ -44,11 +44,11 @@ src/Backplane.Host/               Blazor Server app (AddBackplane / MapBackplane
 src/Modules/Backplane.Modules.*/  One project per module
 src/Modules/Backplane.Modules.Bookmarks/  Example module: a titled list of links (template for module authors)
 src/Modules/Backplane.Modules.Rss/  Example module: latest items from RSS/Atom feeds (template for widgets that load data)
-src/Modules/Backplane.Modules.MarketCycles/  Example module: daily economic cycle estimate (template for modules with data and a background job)
+src/Modules/Backplane.Modules.MarketCycles/  Example module: daily economic cycle estimate and its history (template for modules with a page, data and a background job)
 backplane.example.yml             Example dashboard file, used in Development
 tests/Backplane.Host.Tests/       Host tests (WebApplicationFactory)
 tests/Backplane.Modules.Rss.Tests/  RSS parser and loader tests (stub HttpMessageHandler, no network)
-tests/Backplane.Modules.MarketCycles.Tests/  Daily run tests (MySQL; stubbed market data)
+tests/Backplane.Modules.MarketCycles.Tests/  Daily run and history tests (MySQL; stubbed market data)
 tests/Backplane.Data.MySql.Tests/  Migration runner tests (MySQL)
 tests/Backplane.Testing/          Shared MySQL container fixture
 tests/Backplane.Architecture.Tests/  Dependency rules and build-setting rules, read from the .csproj files

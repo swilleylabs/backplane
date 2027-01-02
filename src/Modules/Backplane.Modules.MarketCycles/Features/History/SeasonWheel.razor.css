@@ -1,0 +1,42 @@
+.wheel {
+    display: block;
+    width: 100%;
+    max-width: 280px;
+}
+
+.inactive path {
+    opacity: 0.25;
+}
+
+text {
+    fill: var(--color-text);
+    font-size: 13px;
+    font-weight: 600;
+    text-anchor: middle;
+    /* Keeps the name readable on any season's colour. */
+    paint-order: stroke;
+    stroke: var(--color-surface);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+}
+
+.hand {
+    stroke: var(--color-text);
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+
+.hub,
+.market {
+    fill: var(--color-text);
+}
+
+.macro {
+    fill: var(--color-surface);
+}
+
+.macro,
+.market {
+    stroke: var(--color-text);
+    stroke-width: 2.5;
+}

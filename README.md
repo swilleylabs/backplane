@@ -77,7 +77,8 @@ network (or the proxy's address) to `KnownNetworks`/`KnownProxies`, or the app w
 
 Estimates once every weekday which season of the economic cycle the US economy is in (spring, summer, autumn or
 winter), from nine economic series and from how sectors and asset classes perform. It can also list strong companies
-whose price has fallen a lot. Every run is kept in MySQL. It is a port of
+whose price has fallen a lot. Every run is kept in MySQL, so `/marketcycles` shows how the estimate, each indicator,
+each sector's rank and the list of companies have changed, and lets you open any earlier day. It is a port of
 [market-cycles](https://github.com/rswilley/market-cycles). It is information, not investment advice.
 
 The module is off by default. It needs a MySQL 8 database and a
@@ -103,6 +104,14 @@ Elsewhere, set:
 | `Modules__MarketCycles__Indexes__0` | `sp500` | Indexes to screen: `sp500`, `sp400`, `sp600`. |
 | `Modules__MarketCycles__Tickers__0` | none | Tickers to screen instead of an index. |
 | `Modules__MarketCycles__MinDrawdown` | `0.20` | How far below its 52-week high a stock must be. |
+
+To show the current season on a dashboard page, add the widget:
+
+```yaml
+- type: marketcycles.season
+  title: Economy
+  compareDays: 30 # optional; what the changes are measured against
+```
 
 Prices and company figures come from Yahoo Finance's unofficial endpoints, and index members from Wikipedia. Either can
 change without notice. If only the company list fails, the run is saved without it.

@@ -1,0 +1,29 @@
+@page "/marketcycles"
+@using Microsoft.Extensions.Options
+@attribute [Authorize(Policy = MarketCyclesModule.UserPolicy)]
+@attribute [StreamRendering]
+@inject IOptions<MarketCyclesOptions> Options
+
+<PageTitle>Market cycles - Backplane</PageTitle>
+
+@if (Options.Value.Enabled)
+{
+    <HistoryView On="@ParseDate(On)" RangeKey="@Range" />
+}
+else
+{
+    <h1>Market cycles</h1>
+    <p>This module is turned off. Set <code>Modules:MarketCycles:Enabled</code> to use it.</p>
+}
+
+@code {
+    /// <summary>The day to show, as yyyy-MM-dd. Without it, the latest run.</summary>
+    [SupplyParameterFromQuery]
+    public string? On { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? Range { get; set; }
+
+    private static DateOnly? ParseDate(string? text) =>
+        DateOnly.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ? date : null;
+}

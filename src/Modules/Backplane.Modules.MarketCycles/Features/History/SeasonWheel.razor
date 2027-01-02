@@ -1,0 +1,61 @@
+@* The four seasons as a clock. The hand is the combined estimate; the two dots are its macro and market halves. *@
+<svg class="wheel" viewBox="0 0 @Size @Size" role="img" aria-label="Season wheel: @_here.Label">
+    @foreach (var phase in PhaseWeights.Phases)
+    {
+        <g class="@(phase == _here.Phase ? "active" : "inactive")">
+            <path d="@Arc(SeasonPosition.CenterAngle(phase))" style="fill: @Format.Color(phase)" />
+            <text x="@X(MiddleRadius, SeasonPosition.CenterAngle(phase))" y="@Y(MiddleRadius, SeasonPosition.CenterAngle(phase))" dy="0.35em">@Season.Of(phase).Name</text>
+        </g>
+    }
+    @if (Macro is not null)
+    {
+        <g>
+            <circle class="macro" cx="@X(MarkerRadius, SeasonPosition.Of(Macro).Angle)" cy="@Y(MarkerRadius, SeasonPosition.Of(Macro).Angle)" r="6">
+                <title>Macro data: @SeasonPosition.Of(Macro).Label</title>
+            </circle>
+        </g>
+    }
+    @if (Market is not null)
+    {
+        <g>
+            <circle class="market" cx="@X(MarkerRadius, SeasonPosition.Of(Market).Angle)" cy="@Y(MarkerRadius, SeasonPosition.Of(Market).Angle)" r="6">
+                <title>Market rotation: @SeasonPosition.Of(Market).Label</title>
+            </circle>
+        </g>
+    }
+    <line class="hand" x1="@Center" y1="@Center" x2="@X(InnerRadius - 10, _here.Angle)" y2="@Y(InnerRadius - 10, _here.Angle)" />
+    <circle class="hub" cx="@Center" cy="@Center" r="6" />
+</svg>
+
+@code {
+    private const int Size = 280;
+    private const int Center = Size / 2;
+    private const double OuterRadius = 118;
+    private const double InnerRadius = 68;
+    private const double MiddleRadius = (OuterRadius + InnerRadius) / 2;
+    private const double MarkerRadius = OuterRadius + 12;
+
+    private SeasonPosition _here = null!; // Set before the first render.
+
+    [Parameter, EditorRequired]
+    public PhaseWeights Blended { get; set; } = null!;
+
+    [Parameter]
+    public PhaseWeights? Macro { get; set; }
+
+    [Parameter]
+    public PhaseWeights? Market { get; set; }
+
+    protected override void OnParametersSet() => _here = SeasonPosition.Of(Blended);
+
+    private static string X(double radius, double angle) => Format.Svg(Center + (radius * Math.Sin(angle * Math.PI / 180)));
+
+    private static string Y(double radius, double angle) => Format.Svg(Center - (radius * Math.Cos(angle * Math.PI / 180)));
+
+    private static string Arc(double angle)
+    {
+        var (from, to) = (angle - 44.2, angle + 44.2);
+        return $"M{X(OuterRadius, from)},{Y(OuterRadius, from)} A{OuterRadius},{OuterRadius} 0 0 1 {X(OuterRadius, to)},{Y(OuterRadius, to)} "
+            + $"L{X(InnerRadius, to)},{Y(InnerRadius, to)} A{InnerRadius},{InnerRadius} 0 0 0 {X(InnerRadius, from)},{Y(InnerRadius, from)} Z";
+    }
+}

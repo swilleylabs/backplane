@@ -63,6 +63,21 @@ public sealed class ReferenceRunTests
         });
     }
 
+    [Theory]
+    [InlineData("final")]
+    [InlineData("macro")]
+    [InlineData("market")]
+    public void SeasonPosition_MatchesTheOriginal(string estimate)
+    {
+        var expected = _reference.Expected.GetProperty("positions").GetProperty(estimate);
+
+        var position = SeasonPosition.Of(ToWeights(_reference.Expected.GetProperty(estimate)));
+
+        Assert.Equal(expected.GetProperty("phase").GetString(), position.Phase.ToString());
+        Assert.Equal(expected.GetProperty("angle").GetDouble(), position.Angle, Digits);
+        Assert.Equal($"{expected.GetProperty("stage").GetString()} {expected.GetProperty("season").GetString()!.ToLowerInvariant()}", position.Label);
+    }
+
     private static void AssertStrengths(JsonElement expected, IReadOnlyList<Strength> actual)
     {
         Assert.Equal(expected.EnumerateArray().Select(s => s.GetProperty("ticker").GetString()), actual.Select(s => s.Ticker));

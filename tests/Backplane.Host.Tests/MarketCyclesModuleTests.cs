@@ -6,14 +6,15 @@ namespace Backplane.Host.Tests;
 public sealed class MarketCyclesModuleTests
 {
     [Fact]
-    public async Task Host_WithTheModuleOff_StartsWithoutADatabase()
+    public async Task Host_WithTheModuleOff_StartsWithoutADatabaseAndExplainsThePage()
     {
         await using var factory = TestHost.CreateFactory();
         using var client = factory.CreateClient();
 
-        var response = await client.GetAsync(new Uri("/", UriKind.Relative), TestContext.Current.CancellationToken);
+        var html = await client.GetStringAsync(new Uri("/marketcycles", UriKind.Relative), TestContext.Current.CancellationToken);
 
-        Assert.True(response.IsSuccessStatusCode);
+        Assert.Contains("This module is turned off", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("href=\"/marketcycles\"", html, StringComparison.Ordinal);
     }
 
     [Theory]

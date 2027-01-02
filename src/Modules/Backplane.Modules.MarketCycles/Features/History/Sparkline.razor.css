@@ -1,0 +1,16 @@
+.sparkline {
+    display: block;
+    overflow: visible;
+}
+
+polyline {
+    fill: none;
+    stroke: var(--color-text-muted);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+circle {
+    fill: var(--color-text);
+}
