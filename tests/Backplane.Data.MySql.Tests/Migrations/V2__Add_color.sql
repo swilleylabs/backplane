@@ -1,0 +1,1 @@
+ALTER TABLE sample_items ADD COLUMN Color VARCHAR(20) NOT NULL DEFAULT 'red';

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Optional: for modules that store data in MySQL. Never references the Host or a module (docs/decisions/0001-module-data.md). -->
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="dbup-mysql" />
+    <PackageReference Include="ElementSql" />
+    <PackageReference Include="MySqlConnector" />
+  </ItemGroup>
+
+</Project>

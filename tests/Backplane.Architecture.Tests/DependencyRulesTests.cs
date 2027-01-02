@@ -4,6 +4,7 @@ namespace Backplane.Architecture.Tests;
 public sealed class DependencyRulesTests
 {
     private const string Abstractions = "Backplane.Abstractions";
+    private const string MySqlData = "Backplane.Data.MySql";
 
     [Fact]
     public void Abstractions_ReferencesNoOtherProject()
@@ -14,11 +15,19 @@ public sealed class DependencyRulesTests
     }
 
     [Fact]
-    public void Modules_ReferenceOnlyAbstractions()
+    public void MySqlData_ReferencesNoHostOrModule()
+    {
+        var project = Repository.SourceProjects.Single(p => Repository.NameOf(p) == MySqlData);
+
+        Assert.DoesNotContain(Repository.ProjectReferencesOf(project), reference => reference != Abstractions);
+    }
+
+    [Fact]
+    public void Modules_ReferenceOnlyAbstractionsAndTheDataPackage()
     {
         var violations = Repository.ModuleProjects
             .SelectMany(module => Repository.ProjectReferencesOf(module)
-                .Where(reference => reference != Abstractions)
+                .Where(reference => reference is not (Abstractions or MySqlData))
                 .Select(reference => $"{Repository.NameOf(module)} -> {reference}"))
             .ToArray();
 

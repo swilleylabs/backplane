@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/Backplane.Abstractions/Backplane.Abstractions.csproj" />
     <Project Path="src/Backplane.AppHost/Backplane.AppHost.csproj" />
+    <Project Path="src/Backplane.Data.MySql/Backplane.Data.MySql.csproj" />
     <Project Path="src/Backplane.Host/Backplane.Host.csproj" />
     <Project Path="src/Backplane.ServiceDefaults/Backplane.ServiceDefaults.csproj" />
   </Folder>
@@ -11,8 +12,10 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Backplane.Architecture.Tests/Backplane.Architecture.Tests.csproj" />
+    <Project Path="tests/Backplane.Data.MySql.Tests/Backplane.Data.MySql.Tests.csproj" />
     <Project Path="tests/Backplane.Host.Tests/Backplane.Host.Tests.csproj" />
     <Project Path="tests/Backplane.Modules.Rss.Tests/Backplane.Modules.Rss.Tests.csproj" />
+    <Project Path="tests/Backplane.Testing/Backplane.Testing.csproj" />
   </Folder>
   <Folder Name="/solution/">
     <File Path=".editorconfig" />
