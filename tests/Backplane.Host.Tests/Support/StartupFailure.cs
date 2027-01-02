@@ -10,8 +10,8 @@ internal static class StartupFailure
     /// <remarks>
     /// Program runs on its own thread, and <c>RunAsync</c> disposes the host when startup fails. If that happens before the
     /// factory asks the host for its lifetime service, <c>CreateClient</c> throws <see cref="ObjectDisposedException"/> instead
-    /// of the startup error. The host logs the startup error before it is disposed, so the log has it in either order.
-    /// When nothing is logged, Program failed before <c>RunAsync</c>. The host is not disposed then, so the thrown exception is the real one.
+    /// of the startup error. The host logs the startup error before it is disposed, so in that case
+    /// it is read from the log. Any other thrown exception is the startup error itself.
     /// </remarks>
     public static Exception Capture(WebApplicationFactory<Program> factory)
     {
@@ -20,6 +20,6 @@ internal static class StartupFailure
 
         var thrown = Assert.ThrowsAny<Exception>(() => capturing.CreateClient());
 
-        return logs.Exceptions.FirstOrDefault() ?? thrown;
+        return thrown is ObjectDisposedException ? logs.Exceptions.FirstOrDefault() ?? thrown : thrown;
     }
 }
