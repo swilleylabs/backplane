@@ -104,7 +104,7 @@ public sealed class DashboardPageTests
     {
         await using var factory = CreateFactory(DashboardFiles.Write("pages:\n  - title: A\n    columns:\n      - size: full\n        widgets:\n          - type: nope\n"));
 
-        var ex = Assert.ThrowsAny<Exception>(() => factory.CreateClient());
+        var ex = StartupFailure.Capture(factory);
 
         Assert.Contains("unknown widget type 'nope'", ex.ToString(), StringComparison.Ordinal);
     }
