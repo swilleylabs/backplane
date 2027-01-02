@@ -8,12 +8,14 @@
   </Folder>
   <Folder Name="/src/Modules/">
     <Project Path="src/Modules/Backplane.Modules.Bookmarks/Backplane.Modules.Bookmarks.csproj" />
+    <Project Path="src/Modules/Backplane.Modules.MarketCycles/Backplane.Modules.MarketCycles.csproj" />
     <Project Path="src/Modules/Backplane.Modules.Rss/Backplane.Modules.Rss.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Backplane.Architecture.Tests/Backplane.Architecture.Tests.csproj" />
     <Project Path="tests/Backplane.Data.MySql.Tests/Backplane.Data.MySql.Tests.csproj" />
     <Project Path="tests/Backplane.Host.Tests/Backplane.Host.Tests.csproj" />
+    <Project Path="tests/Backplane.Modules.MarketCycles.Tests/Backplane.Modules.MarketCycles.Tests.csproj" />
     <Project Path="tests/Backplane.Modules.Rss.Tests/Backplane.Modules.Rss.Tests.csproj" />
     <Project Path="tests/Backplane.Testing/Backplane.Testing.csproj" />
   </Folder>

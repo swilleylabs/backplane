@@ -34,6 +34,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Backplane.Abstractions\Backplane.Abstractions.csproj" />
     <ProjectReference Include="..\Modules\Backplane.Modules.Bookmarks\Backplane.Modules.Bookmarks.csproj" />
+    <ProjectReference Include="..\Modules\Backplane.Modules.MarketCycles\Backplane.Modules.MarketCycles.csproj" />
     <ProjectReference Include="..\Modules\Backplane.Modules.Rss\Backplane.Modules.Rss.csproj" />
     <ProjectReference Include="..\Backplane.ServiceDefaults\Backplane.ServiceDefaults.csproj" />
   </ItemGroup>

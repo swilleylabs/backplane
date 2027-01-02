@@ -1,6 +1,7 @@
 using System.Reflection;
 using Backplane.Host;
 using Backplane.Modules.Bookmarks;
+using Backplane.Modules.MarketCycles;
 using Backplane.Modules.Rss;
 using Backplane.ServiceDefaults;
 
@@ -11,6 +12,7 @@ builder.AddBackplane(backplane =>
 {
     backplane.AddModule<BookmarksModule>();
     backplane.AddModule<RssModule>();
+    backplane.AddModule<MarketCyclesModule>();
 });
 
 var app = builder.Build();

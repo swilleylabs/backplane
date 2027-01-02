@@ -5,7 +5,7 @@ YAML, that shows widgets on configurable pages. Each module is its own assembly 
 widgets, full pages and its own data.
 
 Backplane ships the host and a few small **example modules** that double as useful built-ins
-(bookmarks, RSS feeds, ...). Anything specific to you, such as a finance app or a widget that runs
+(bookmarks, RSS feeds, market cycles). Anything specific to you, such as a finance app or a widget that runs
 your own SQL, is a module you write. The plan is to publish Backplane as NuGet packages, so your
 modules live in your own repository and reference Backplane, instead of in a fork.
 
@@ -72,6 +72,40 @@ docker run --rm -p 8080:8080 \
 Only loopback is trusted by default. If the proxy reaches the container over a Docker network, add that
 network (or the proxy's address) to `KnownNetworks`/`KnownProxies`, or the app will not see the proxy's
 `https` scheme. `/alive` is anonymous and needs no dependencies, so it works as a health check.
+
+## Market cycles module
+
+Estimates once every weekday which season of the economic cycle the US economy is in (spring, summer, autumn or
+winter), from nine economic series and from how sectors and asset classes perform. It can also list strong companies
+whose price has fallen a lot. Every run is kept in MySQL. It is a port of
+[market-cycles](https://github.com/rswilley/market-cycles). It is information, not investment advice.
+
+The module is off by default. It needs a MySQL 8 database and a
+[free FRED key](https://fred.stlouisfed.org/docs/api/api_key.html). Locally, set the key and the AppHost starts MySQL
+and turns the module on. The history is kept in the Docker volume `backplane-mysql`.
+
+```bash
+dotnet user-secrets set Parameters:fred-api-key <key> --project src/Backplane.AppHost
+```
+
+Elsewhere, set:
+
+| Setting | Default | Purpose |
+|---|---|---|
+| `Modules__MarketCycles__Enabled` | `false` | Turns the module on. |
+| `Modules__MarketCycles__FredApiKey` | none | Required. Environment variable or user-secrets only. |
+| `ConnectionStrings__backplane` | none | Required. The tables are created at startup. |
+| `Modules__MarketCycles__Connection` | `backplane` | The name of the connection string to use. |
+| `Modules__MarketCycles__RunAt` | `17:37` | When to run. A missed run is made up at the next start, for the latest day only. |
+| `Modules__MarketCycles__TimeZone` | `America/New_York` | The time zone of `RunAt`. |
+| `Modules__MarketCycles__MacroWeight` | `0.6` | How much the economic data counts, from 0 to 1. Market performance gets the rest. |
+| `Modules__MarketCycles__ScreenStocks` | `true` | Whether to look for companies. |
+| `Modules__MarketCycles__Indexes__0` | `sp500` | Indexes to screen: `sp500`, `sp400`, `sp600`. |
+| `Modules__MarketCycles__Tickers__0` | none | Tickers to screen instead of an index. |
+| `Modules__MarketCycles__MinDrawdown` | `0.20` | How far below its 52-week high a stock must be. |
+
+Prices and company figures come from Yahoo Finance's unofficial endpoints, and index members from Wikipedia. Either can
+change without notice. If only the company list fails, the run is saved without it.
 
 ## Contributing
 

@@ -2,7 +2,7 @@
 
 Backplane is a self-hosted, extensible dashboard: a Blazor Server host, set up with YAML, that shows widgets
 and full apps provided by **modules**. Each module is its own assembly. Backplane is generic: the
-repository holds the host, the contracts and small **example modules** (Bookmarks, then RSS).
+repository holds the host, the contracts and small **example modules** (Bookmarks, RSS and Market cycles).
 Users write their own modules; the plan is to publish Backplane as NuGet packages for that (see
 [architecture.md](docs/standards/architecture.md#distribution-planned)). Never add a module that is
 specific to one person's setup.
@@ -14,7 +14,7 @@ store data use MySQL 8 with [ElementSql](https://github.com/rswilley/ElementSql)
 the host doesn't require a database and modules written elsewhere may use any store.
 
 > **Status:** early. The host reads pages from a YAML file and renders widgets from modules; the
-> example modules are Bookmarks and RSS. Keep the Layout and Commands sections current as the solution grows.
+> example modules are Bookmarks, RSS and Market cycles. Keep the Layout and Commands sections current as the solution grows.
 
 ## Ground rules
 
@@ -44,9 +44,11 @@ src/Backplane.Host/               Blazor Server app (AddBackplane / MapBackplane
 src/Modules/Backplane.Modules.*/  One project per module
 src/Modules/Backplane.Modules.Bookmarks/  Example module: a titled list of links (template for module authors)
 src/Modules/Backplane.Modules.Rss/  Example module: latest items from RSS/Atom feeds (template for widgets that load data)
+src/Modules/Backplane.Modules.MarketCycles/  Example module: daily economic cycle estimate (template for modules with data and a background job)
 backplane.example.yml             Example dashboard file, used in Development
 tests/Backplane.Host.Tests/       Host tests (WebApplicationFactory)
 tests/Backplane.Modules.Rss.Tests/  RSS parser and loader tests (stub HttpMessageHandler, no network)
+tests/Backplane.Modules.MarketCycles.Tests/  Daily run tests (MySQL; stubbed market data)
 tests/Backplane.Data.MySql.Tests/  Migration runner tests (MySQL)
 tests/Backplane.Testing/          Shared MySQL container fixture
 tests/Backplane.Architecture.Tests/  Dependency rules and build-setting rules, read from the .csproj files
