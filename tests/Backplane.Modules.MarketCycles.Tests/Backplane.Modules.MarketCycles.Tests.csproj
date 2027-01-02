@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Reference\reference.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Modules\Backplane.Modules.MarketCycles\Backplane.Modules.MarketCycles.csproj" />
+    <ProjectReference Include="..\Backplane.Testing\Backplane.Testing.csproj" />
+  </ItemGroup>
+
+</Project>
