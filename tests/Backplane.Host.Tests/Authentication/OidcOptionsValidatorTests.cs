@@ -1,5 +1,6 @@
 using Backplane.Host.Authentication;
 using Backplane.Host.Dashboard;
+using Backplane.Host.Tests.Support;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Hosting;
@@ -44,7 +45,7 @@ public sealed class OidcOptionsValidatorTests
             builder.UseSetting("Backplane:DashboardFile", "/nonexistent/production.yml");
         });
 
-        var ex = Assert.ThrowsAny<Exception>(() => factory.CreateClient());
+        var ex = StartupFailure.Capture(factory);
 
         Assert.Contains("Backplane:Authentication:Oidc:Authority", ex.ToString(), StringComparison.Ordinal);
         Assert.Contains("Backplane:Authentication:Oidc:ClientId", ex.ToString(), StringComparison.Ordinal);
