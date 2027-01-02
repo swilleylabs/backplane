@@ -1,4 +1,5 @@
 using Backplane.Modules.MarketCycles.Features.History;
+using Backplane.Modules.MarketCycles.Tests.Support;
 using Bunit;
 using Microsoft.Extensions.Options;
 using TestContext = Xunit.TestContext;
@@ -19,5 +20,20 @@ public sealed class SeasonWidgetTests
 
         Assert.False(data.IsEmpty); // The host would otherwise show its own empty state instead.
         Assert.Contains("module is turned off", widget.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Widget_WithAReading_ShowsTheSeasonAndItsChange()
+    {
+        var reading = new SeasonReading(new DateOnly(2026, 11, 20), Seed.Autumn, new DateOnly(2026, 11, 2), new TrendPoint(new DateOnly(2026, 10, 21), Seed.Summer));
+        await using var context = new BunitContext();
+
+        var widget = context.Render<SeasonWidget>(parameters => parameters
+            .Add(w => w.Settings, new SeasonWidgetSettings())
+            .Add(w => w.Data, new SeasonWidgetData(reading)));
+
+        Assert.Equal("Mid autumn", widget.Find(".season").TextContent);
+        Assert.Equal(["0", "-40", "+30", "+10"], widget.FindAll("li .number.note").Select(change => change.TextContent));
+        Assert.Contains("Change in points since 2026-10-21", widget.Markup, StringComparison.Ordinal);
     }
 }

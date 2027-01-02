@@ -44,7 +44,11 @@ public partial class HistoryView
                 RunHistory history => history,
                 NoRunsYet or BeforeFirstRun => null,
             };
-            _tooEarly = result is BeforeFirstRun tooEarly ? tooEarly : null;
+            _tooEarly = result switch
+            {
+                BeforeFirstRun tooEarly => tooEarly,
+                RunHistory or NoRunsYet => null,
+            };
         }
         catch (Exception ex)
         {
