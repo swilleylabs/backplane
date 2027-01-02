@@ -13,6 +13,7 @@ public partial class HistoryView
 
     private HistoryRange _range = HistoryRange.Default;
     private RunHistory? _history;
+    private BeforeFirstRun? _tooEarly;
     private bool _loaded;
     private bool _failed;
 
@@ -34,13 +35,16 @@ public partial class HistoryView
         _range = HistoryRange.Parse(RangeKey);
         _loaded = false;
         _failed = false;
+        _history = null;
         try
         {
-            _history = await LoadHistory.LoadAsync(On, _range) switch
+            var result = await LoadHistory.LoadAsync(On, _range);
+            _history = result switch
             {
                 RunHistory history => history,
-                NoRunsYet => null,
+                NoRunsYet or BeforeFirstRun => null,
             };
+            _tooEarly = result is BeforeFirstRun tooEarly ? tooEarly : null;
         }
         catch (Exception ex)
         {

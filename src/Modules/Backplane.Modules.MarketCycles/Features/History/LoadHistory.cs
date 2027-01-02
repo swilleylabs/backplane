@@ -25,9 +25,13 @@ internal sealed record PickRow(CyclePick Pick, DateOnly FirstSeenOn, long Runs, 
 
 internal sealed record NoRunsYet;
 
-internal union LoadHistoryResult(RunHistory, NoRunsYet);
+/// <summary>The day asked for is before the first run.</summary>
+internal sealed record BeforeFirstRun(DateOnly Day, DateOnly FirstRunOn);
+
+internal union LoadHistoryResult(RunHistory, NoRunsYet, BeforeFirstRun);
 
 /// <summary>Loads the run of a day, or the latest one, and how things moved in the period before it.</summary>
+/// <remarks>It takes no cancellation token because ElementSql's methods don't accept one.</remarks>
 internal sealed class LoadHistory(IStorageManager storage)
 {
     private const int SparklinePoints = 60;
@@ -37,7 +41,9 @@ internal sealed class LoadHistory(IStorageManager storage)
         using var session = await storage.StartSessionAsync(MarketCyclesModule.ModuleId);
         if (await session.QuerySingleOrDefaultAsync(new RunAtQuery(on ?? DateOnly.MaxValue)) is not { } run)
         {
-            return new NoRunsYet();
+            return on is { } day && (await session.QuerySingleAsync(new AdjacentRunsQuery(day))).NextOn is { } first
+                ? new BeforeFirstRun(day, first)
+                : new NoRunsYet();
         }
 
         var adjacent = await session.QuerySingleAsync(new AdjacentRunsQuery(run.RunOn));

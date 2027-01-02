@@ -12,6 +12,11 @@ else if (!_loaded)
     <h1>Market cycles</h1>
     <p role="status">Loading…</p>
 }
+else if (_tooEarly is not null)
+{
+    <h1>Market cycles</h1>
+    <p>There is no run on or before @Format.Date(_tooEarly.Day). <a href="@Link(_tooEarly.FirstRunOn, _range)">The first run is from @Format.Date(_tooEarly.FirstRunOn).</a></p>
+}
 else if (_history is null)
 {
     <h1>Market cycles</h1>

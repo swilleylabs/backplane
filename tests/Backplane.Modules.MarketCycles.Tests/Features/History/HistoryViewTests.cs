@@ -31,6 +31,17 @@ public sealed class HistoryViewTests(MySqlFixture mysql) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task HistoryView_ForADayBeforeTheFirstRun_LinksToTheFirstRun()
+    {
+        await Seed.RunAsync(_storage, _monday, Seed.Autumn, ["AAA"]);
+
+        var view = await RenderAsync(_monday.AddDays(-7));
+
+        Assert.Contains("There is no run on or before 2026-11-09", view.Markup, StringComparison.Ordinal);
+        Assert.Equal("/marketcycles?on=2026-11-16&range=90d", view.Find("a").GetAttribute("href"));
+    }
+
+    [Fact]
     public async Task HistoryView_WithOneRun_RendersWithoutAPeriodToCompare()
     {
         await Seed.RunAsync(_storage, _monday, Seed.Autumn, ["AAA"]);

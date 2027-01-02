@@ -14,6 +14,7 @@ internal sealed class SeasonWidgetLoader(IOptions<MarketCyclesOptions> options, 
             return new SeasonWidgetData(new ModuleTurnedOff());
         }
 
+        // ElementSql's methods take no cancellation token, so there is nothing to pass it to.
         using var session = await storage.StartSessionAsync(MarketCyclesModule.ModuleId);
         if (await session.QuerySingleOrDefaultAsync(new RunAtQuery(DateOnly.MaxValue)) is not { } run)
         {

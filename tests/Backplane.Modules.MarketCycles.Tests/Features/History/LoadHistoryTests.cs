@@ -20,6 +20,16 @@ public sealed class LoadHistoryTests(MySqlFixture mysql)
     }
 
     [Fact]
+    public async Task LoadAsync_ForADayBeforeTheFirstRun_SaysWhenRunsBegin()
+    {
+        var storage = await SeedWeekAsync();
+
+        var result = await new LoadHistory(storage).LoadAsync(_monday.AddDays(-1), HistoryRange.Default);
+
+        Assert.Equal(new BeforeFirstRun(_monday.AddDays(-1), _monday), result.Value);
+    }
+
+    [Fact]
     public async Task LoadAsync_WithoutADay_ReturnsTheLatestRunAndTheTrendUpToIt()
     {
         var storage = await SeedWeekAsync();
@@ -131,6 +141,6 @@ public sealed class LoadHistoryTests(MySqlFixture mysql)
         await new LoadHistory(storage).LoadAsync(on, HistoryRange.Parse(range)) switch
         {
             RunHistory history => history,
-            NoRunsYet => throw new InvalidOperationException("Expected a run."),
+            NoRunsYet or BeforeFirstRun => throw new InvalidOperationException("Expected a run."),
         };
 }
