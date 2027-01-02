@@ -57,14 +57,15 @@ public static class BackplaneExtensions
         return builder;
     }
 
-    /// <summary>Maps Backplane's static assets and pages.</summary>
+    /// <summary>Maps Backplane's static assets, its pages and the pages of the registered modules.</summary>
     public static WebApplication MapBackplane(this WebApplication app)
     {
         ArgumentNullException.ThrowIfNull(app);
 
         app.MapStaticAssets();
         app.MapRazorComponents<App>()
-            .AddInteractiveServerRenderMode();
+            .AddInteractiveServerRenderMode()
+            .AddAdditionalAssemblies(ModuleAssemblies.Of(app.Services.GetServices<IDashboardModule>()));
         app.MapAccountEndpoints();
 
         return app;

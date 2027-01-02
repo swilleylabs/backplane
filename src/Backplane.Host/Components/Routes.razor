@@ -1,4 +1,7 @@
-﻿<Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+﻿@using System.Reflection
+@inject IEnumerable<IDashboardModule> Modules
+
+<Router AppAssembly="typeof(Program).Assembly" AdditionalAssemblies="_moduleAssemblies" NotFoundPage="typeof(Pages.NotFound)">
     <Found Context="routeData">
         <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
             <NotAuthorized>
@@ -9,3 +12,9 @@
         <FocusOnNavigate RouteData="routeData" Selector="h1" />
     </Found>
 </Router>
+
+@code {
+    private Assembly[] _moduleAssemblies = [];
+
+    protected override void OnInitialized() => _moduleAssemblies = ModuleAssemblies.Of(Modules);
+}

@@ -1,4 +1,5 @@
 using Backplane.Abstractions;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -43,4 +44,10 @@ public sealed class ThrowingWidget : DashboardWidget<NoSettings>
 {
     protected override void BuildRenderTree(RenderTreeBuilder builder) =>
         throw new InvalidOperationException("boom");
+}
+
+[Route("/test/tools")]
+public sealed class ToolsPage : ComponentBase
+{
+    protected override void BuildRenderTree(RenderTreeBuilder builder) => builder.AddMarkupContent(0, "<h1>Tools from a module</h1>");
 }
