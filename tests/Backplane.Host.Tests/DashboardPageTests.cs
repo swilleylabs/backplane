@@ -90,6 +90,27 @@ public sealed class DashboardPageTests
     }
 
     [Fact]
+    public async Task ModulePage_IsServedInsideTheHostLayout()
+    {
+        var html = await GetAsync("/test/tools", Dashboard);
+
+        Assert.Contains("Tools from a module", html, StringComparison.Ordinal);
+        Assert.Contains("class=\"nav\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ModulePage_WhenAnonymous_IsNotServed()
+    {
+        await using var factory = CreateFactory(DashboardFiles.Write(Dashboard));
+        using var client = factory.CreateClient();
+        using var request = TestHost.Anonymous(HttpMethod.Get, "/test/tools");
+
+        var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Widget_WhenItThrows_ShowsErrorInItsTileAndRestOfPageRenders()
     {
         var html = await GetAsync("/", Dashboard);

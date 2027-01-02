@@ -44,3 +44,9 @@ public sealed class ThrowingWidget : DashboardWidget<NoSettings>
     protected override void BuildRenderTree(RenderTreeBuilder builder) =>
         throw new InvalidOperationException("boom");
 }
+
+[Microsoft.AspNetCore.Components.Route("/test/tools")]
+public sealed class ToolsPage : Microsoft.AspNetCore.Components.ComponentBase
+{
+    protected override void BuildRenderTree(RenderTreeBuilder builder) => builder.AddMarkupContent(0, "<h1>Tools from a module</h1>");
+}
